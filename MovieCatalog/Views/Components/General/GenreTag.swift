@@ -9,7 +9,7 @@ import SwiftUI
 
 struct GenreTag: View {
     let name: String
-    var color: Color = .blue
+    var color: Color = .indigo
 
     var body: some View {
         Text(name)
@@ -17,7 +17,7 @@ struct GenreTag: View {
             .fontWeight(.semibold)
             .padding(.horizontal, 10)
             .padding(.vertical, 4)
-            .background(color.opacity(0.2))
+            .background(color.opacity(0.3))
             .foregroundColor(color)
             .clipShape(Capsule())
     }
