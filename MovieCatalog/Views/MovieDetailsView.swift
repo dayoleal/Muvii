@@ -17,19 +17,19 @@ struct MovieDetailsView: View {
     
     var body: some View {
         ScrollView (.vertical, showsIndicators: false) {
-            VStack (alignment: .leading){
-                if viewModel.isLoading {
-                    LoadingView()
-                } else if let error = viewModel.error {
-                    ErrorView(message: error) {
-                        Task { await viewModel.load() }
-                    }
-                } else {
+            if viewModel.isLoading {
+                LoadingView()
+            } else if let error = viewModel.error {
+                ErrorView(message: error) {
+                    Task { await viewModel.load() }
+                }
+            } else {
+                VStack {
+                    MovieDetailBanner(viewModel: viewModel)
+                    
+                    MovieDetailsHeader(viewModel: viewModel)
+                    
                     VStack (alignment: .leading){
-                        MovieDetailBanner(viewModel: viewModel)
-                        
-                        MovieDetailsHeader(viewModel: viewModel)
-                        
                         Text("Sinopse")
                             .font(.title3)
                             .bold()
@@ -42,18 +42,18 @@ struct MovieDetailsView: View {
                         Text(overview)
                             .foregroundColor(.secondary)
                             .padding(.horizontal, 15)
-                        
-                        InfoList(viewModel: viewModel)
-                        
-                        MovieDetailsCast(viewModel: viewModel)
-                        
-                        Spacer()
+                            .padding(.top, 5)
                     }
-                    .padding(.bottom, 40)
+                    
+                    InfoList(viewModel: viewModel)
+                    
+                    MovieDetailsCast(viewModel: viewModel)
+                    
+                    Spacer()
                 }
             }
         }
-        .ignoresSafeArea()
+        .ignoresSafeArea(edges: .top)
     }
 }
 

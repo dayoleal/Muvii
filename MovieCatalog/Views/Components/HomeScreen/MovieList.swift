@@ -14,7 +14,7 @@ struct MovieList: View {
         List {
             ForEach(viewModel.movies) { movie in
                 NavigationLink {
-                    
+                    MovieDetailsView(movie: movie)
                 } label: {
                     let genreNames = movie.genreIds.prefix(3).compactMap {
                         viewModel.genreName(for: $0)

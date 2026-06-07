@@ -11,24 +11,12 @@ struct MovieDetailBanner: View {
     @State var viewModel: MovieDetailViewModel
     
     var body: some View {
-        ZStack(alignment: .bottom) {
+        VStack(alignment: .center) {
             TMDbImageView(url: viewModel.movie.backdropURL ?? viewModel.movie.posterURL)
-                .frame(maxWidth: .infinity)
-                .frame(height: 280)
-                .clipped()
-            
-            LinearGradient(
-                colors: [.clear, Color(.systemBackground)],
-                startPoint: .top,
-                endPoint: .bottom
-            )
-            .frame(height: 160)
+                .frame(width: 380, height: 280)
         }
     }
 }
-
-import SwiftUI
-
 
 #Preview {
     let mockMovie = Movie(
