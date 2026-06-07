@@ -114,6 +114,30 @@ final class TMDbService {
         return response.genres
     }
 
+    /// Fetches movies based on filters
+    ///
+    /// - Parameters:
+    ///   - filters: A `SearchFilters` object containing sort, rating, year, genre and language preferences
+    ///   - page: The page number of the results
+    /// - Returns: A decoded `MovieResponse` containing the filtered movies
+    /// - Throws: A `TMDbError` if the request or decoding fails
+    func discoverMovies(filters: SearchFilters, page: Int = 1) async throws -> MovieResponse {
+        var params: [String: String] = [
+            "page": String(page),
+            "sort_by": filters.sortBy.rawValue,
+            "include_video": "false",
+            "primary_release_date.gte": "\(filters.minYear)-01-01",
+            "primary_release_date.lte": "\(filters.maxYear)-12-31",
+            "vote_count.gte": "50"
+        ]
+        if !filters.selectedGenres.isEmpty {
+            params["with_genres"] = filters.selectedGenres.map(String.init).joined(separator: ",")
+        }
+        if !filters.originalLanguage.isEmpty {
+            params["with_original_language"] = filters.originalLanguage
+        }
+        return try await fetch(MovieResponse.self, from: makeURL("/discover/movie", params: params))
+    }
     
     /// Constructs a API URL combining the base URL, endpoint path, and query parameters
     ///

@@ -26,7 +26,41 @@ struct ContentView: View {
                     MovieList(viewModel: viewModel)
                 }
             }
-            .padding()
+            .navigationTitle("Filmes")
+            .searchable(
+                text: $viewModel.searchQuery,
+                prompt: "Buscar filmes..."
+            )
+            .onChange(of: viewModel.searchQuery) { _, _ in
+                viewModel.onSearchQueryChanged()
+            }
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        viewModel.showFilters = true
+                    } label: {
+                        ZStack(alignment: .topTrailing) {
+                            Image(systemName: "line.3.horizontal.decrease")
+                                .font(.system(size: 20))
+
+                            if viewModel.filters.hasActiveFilters {
+                                Circle()
+                                    .fill(Color.accentColor)
+                                    .frame(width: 8, height: 8)
+                                    .offset(x: 3, y: -3)
+                            }
+                        }
+                    }
+                }
+            }
+            .sheet(isPresented: $viewModel.showFilters) {
+                FiltersView(
+                    filters: $viewModel.filters,
+                    genres: viewModel.genres
+                ) {
+                    viewModel.onFiltersChanged()
+                }
+            }
         }
     }
 }
