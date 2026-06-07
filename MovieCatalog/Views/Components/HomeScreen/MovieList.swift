@@ -7,6 +7,11 @@
 
 import SwiftUI
 
+/// A view that displays a scrollable, paginated list of movies
+///
+/// `MovieList` integrates with ``MovieListViewModel`` to display movie rows,
+/// handle pull-to-refresh gestures, and trigger infinite scrolling
+/// when the user reaches the bottom of the list
 struct MovieList: View {
     var viewModel: MovieListViewModel
     

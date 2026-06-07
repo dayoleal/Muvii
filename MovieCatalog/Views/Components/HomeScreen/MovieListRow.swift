@@ -7,6 +7,10 @@
 
 import SwiftUI
 
+/// A row component representing a single movie within a list.
+///
+/// Displays the movie's poster, title, release year, rating, a truncated overview,
+/// and a selection of its associated genres
 struct MovieListRow: View {
     let movie: Movie
     var genreNames: [String] = []

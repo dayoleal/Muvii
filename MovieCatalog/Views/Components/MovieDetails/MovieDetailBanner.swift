@@ -7,6 +7,10 @@
 
 import SwiftUI
 
+/// A view that displays the banner image for the movie details screen
+///
+/// `MovieDetailBanner` attempts to load the movie's backdrop image first; if
+/// unavailable it falls back to the poster image.
 struct MovieDetailBanner: View {
     @State var viewModel: MovieDetailViewModel
     

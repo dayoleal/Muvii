@@ -53,6 +53,7 @@ struct MovieDetailsView: View {
                 }
             }
         }
+        .padding(.top, 30)
         .ignoresSafeArea(edges: .top)
     }
 }

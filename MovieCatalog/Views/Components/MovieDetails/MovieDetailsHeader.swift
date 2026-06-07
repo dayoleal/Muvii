@@ -7,6 +7,10 @@
 
 import SwiftUI
 
+/// A header view that follows banner in the movie details screen
+///
+/// This component presents the movie's title, rating badge, release year, tagline,
+/// and list of genres
 struct MovieDetailsHeader: View {
     @State var viewModel: MovieDetailViewModel
     

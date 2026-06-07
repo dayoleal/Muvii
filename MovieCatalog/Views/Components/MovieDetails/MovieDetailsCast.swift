@@ -7,6 +7,7 @@
 
 import SwiftUI
 
+/// A view containing a horizontal scrolling list of the cast members
 struct MovieDetailsCast: View {
     @State var viewModel: MovieDetailViewModel
     

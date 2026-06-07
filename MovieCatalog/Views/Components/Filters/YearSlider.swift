@@ -7,8 +7,11 @@
 
 import SwiftUI
 
+/// A control component that allows users to define a specific range of release years
 struct YearSlider: View {
     @Binding var filters: SearchFilters
+    
+    /// The current calendar year, used to set the upper limit of the sliders.
     private let currentYear = Calendar.current.component(.year, from: Date())
     
     var body: some View {

@@ -7,6 +7,7 @@
 
 import SwiftUI
 
+/// A reusable key-value component for displaying formatted information
 struct InfoRow: View {
     let label: String
     let value: String
