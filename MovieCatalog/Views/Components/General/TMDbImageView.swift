@@ -41,6 +41,7 @@ struct TMDbImageView: View {
                 case .success(let image): image
                         .resizable()
                         .aspectRatio(contentMode: contentMode)
+                        .clipShape(RoundedRectangle(cornerRadius: 12))
                 case .failure:
                     ImageError()
                 @unknown default:
