@@ -7,6 +7,10 @@
 
 import Foundation
 
+/// A view model responsible for managing the state, pagination, and fetching logic for a list of movies
+///
+/// `MovieListViewModel` handles multiple data streams, including category-based browsing,
+/// text-based searching, and filtering
 @Observable
 class MovieListViewModel {
     var movies: [Movie] = []
@@ -32,6 +36,8 @@ class MovieListViewModel {
         }
     }
 
+    /// This method introduces a 0.5-second delay to prevent spamming the API
+    /// while the user is typing in the search bar.
     func onSearchQueryChanged() {
         searchTask?.cancel()
         searchTask = Task {
@@ -41,25 +47,31 @@ class MovieListViewModel {
         }
     }
 
+    /// Triggers a fresh fetch operation when the user selects a new movie category.
     func onCategoryChanged() {
         Task { await fetchMovies(reset: true) }
     }
 
+    /// Triggers a fresh fetch operation when the search filters are updated.
     func onFiltersChanged() {
         Task { await fetchMovies(reset: true) }
     }
 
+    /// Initiates a fetch for the next page of movies if pagination is available
     func loadMore() {
         guard canLoadMore, !isLoadingMore else { return }
         Task { await fetchMovies(reset: false) }
     }
 
+    /// Resets the current list and fetches the first page of movies.
     func refresh() {
         Task { await fetchMovies(reset: true) }
     }
 
-    // MovieListViewModel.swift — só o fetchMovies e fetchByCategory precisam mudar
-
+    /// Asynchronously fetches movies based on the current search query and filters
+    ///
+    /// - Parameter reset: If `true`, the current movie list is cleared and the pagination
+    /// resets to page 1. If `false`, the fetched movies are appended to the existing list
     func fetchMovies(reset: Bool) async {
         if reset {
             isLoading = true
@@ -100,6 +112,12 @@ class MovieListViewModel {
         isLoadingMore = false
     }
 
+    /// A method that routes the fetch request to the appropriate TMDB service method
+    /// based on the selected category
+    ///
+    /// - Parameter page: The specific page number to retrieve.
+    /// - Returns: A `MovieResponse` containing the paginated results
+    /// - Throws: An error if the network request fails
     private func fetchByCategory(page: Int) async throws -> MovieResponse {
         switch selectedCategory {
         case .popular:
@@ -113,6 +131,9 @@ class MovieListViewModel {
         }
     }
 
+    /// Asynchronously fetches the list of available movie genres from the TMDB API
+    ///
+    /// The retrieved genres are stored locally to resolve genre IDs into readable names
     func fetchGenres() async {
         do {
             genres = try await TMDbService.shared.fetchGenres()
@@ -120,11 +141,16 @@ class MovieListViewModel {
         }
     }
 
+    /// Resolves a genre ID to its corresponding name
+    ///
+    /// - Parameter id: The unique identifier of the genre
+    /// - Returns: The name of the genre, or an empty string if not found
     func genreName(for id: Int) -> String {
         genres.first { $0.id == id }?.name ?? ""
     }
 }
 
+/// An enumeration representing the available browsing categories for movies
 enum MovieCategory: String, CaseIterable, Identifiable {
     case popular = "popular"
     case nowPlaying = "now_playing"

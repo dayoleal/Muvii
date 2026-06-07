@@ -7,6 +7,7 @@
 
 import SwiftUI
 
+/// A full-screen view displayed when a critical network or decoding error occurs.
 struct ErrorView: View {
     let message: String
     let onRetry: () -> Void

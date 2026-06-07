@@ -7,6 +7,10 @@
 
 import SwiftUI
 
+/// A form view that allows the user to customize their movie search
+///
+/// `FiltersView` provides inputs for sorting options, release year ranges, genres and
+/// original languages
 struct FiltersView: View {
     @Binding var filters: SearchFilters
     let genres: [Genre]

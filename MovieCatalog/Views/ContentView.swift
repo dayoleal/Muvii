@@ -7,6 +7,10 @@
 
 import SwiftUI
 
+/// The entry point and main navigation view of the application
+///
+/// `ContentView` manages the overall state of the movie list, including search,
+/// filter presentation, and the routing between the loading, error, empty, and populated list states
 struct ContentView: View {
     @State var viewModel = MovieListViewModel()
     

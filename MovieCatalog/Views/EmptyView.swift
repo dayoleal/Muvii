@@ -7,6 +7,7 @@
 
 import SwiftUI
 
+/// A view displayed when a search or filter query returns no results.
 struct EmptyView: View {
     var body: some View {
         VStack (spacing: 30){

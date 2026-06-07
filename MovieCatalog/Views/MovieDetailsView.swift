@@ -7,10 +7,17 @@
 
 import SwiftUI
 
+/// A view displaying all detailed information regarding a specific movie
+///
+/// `MovieDetailsView` instantiates its own view model to fetch additional data
+/// not present in the base list model, such as the full cast and precise runtime
 struct MovieDetailsView: View {
     @State private var viewModel: MovieDetailViewModel
     @Environment(\.dismiss) private var dismiss
     
+    /// Initializes the details view by creating a view model with the selected base movie.
+    ///
+    /// - Parameter movie: The base `Movie` object passed from the navigation link
     init(movie: Movie) {
         _viewModel = State(wrappedValue: MovieDetailViewModel(movie: movie))
     }
