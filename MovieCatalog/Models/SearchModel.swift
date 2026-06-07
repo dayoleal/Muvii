@@ -10,19 +10,15 @@ import Foundation
 /// A struct that holds the filtering and sorting criteria for movie searches.
 struct SearchFilters {
     var sortBy: SortOption = .popularityDesc
-    var minRating: Double = 0
-    var maxRating: Double = 10
     var minYear: Int = 1900
     var maxYear: Int = Calendar.current.component(.year, from: Date())
     var selectedGenres: Set<Int> = []
-    var includeAdult: Bool = false
     var originalLanguage: String = ""
     
     /// Computed property that checks if any filters have been modified
     var hasActiveFilters: Bool {
-        minRating > 0 || maxRating < 10 ||
         minYear > 1900 || maxYear < Calendar.current.component(.year, from: Date()) ||
-        !selectedGenres.isEmpty || includeAdult || !originalLanguage.isEmpty
+        !selectedGenres.isEmpty || !originalLanguage.isEmpty
     }
 }
 

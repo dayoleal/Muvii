@@ -58,6 +58,8 @@ class MovieListViewModel {
         Task { await fetchMovies(reset: true) }
     }
 
+    // MovieListViewModel.swift — só o fetchMovies e fetchByCategory precisam mudar
+
     func fetchMovies(reset: Bool) async {
         if reset {
             isLoading = true
@@ -73,6 +75,8 @@ class MovieListViewModel {
 
             if !searchQuery.trimmingCharacters(in: .whitespaces).isEmpty {
                 response = try await TMDbService.shared.searchMovies(query: searchQuery, page: currentPage)
+            } else if filters.hasActiveFilters {
+                response = try await TMDbService.shared.discoverMovies(filters: filters, page: currentPage)
             } else {
                 response = try await fetchByCategory(page: currentPage)
             }
