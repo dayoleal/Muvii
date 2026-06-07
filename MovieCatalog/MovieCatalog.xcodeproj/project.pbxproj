@@ -45,6 +45,11 @@
 			path = MovieCatalogUITests;
 			sourceTree = "<group>";
 		};
+		84BF1EC42FD5C9F90068015B /* Models */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Models;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -75,6 +80,7 @@
 		84BF1E912FD5B6FD0068015B = {
 			isa = PBXGroup;
 			children = (
+				84BF1EC42FD5C9F90068015B /* Models */,
 				84BF1E9C2FD5B6FD0068015B /* MovieCatalog */,
 				84BF1EAA2FD5B6FE0068015B /* MovieCatalogTests */,
 				84BF1EB42FD5B6FE0068015B /* MovieCatalogUITests */,
@@ -109,6 +115,7 @@
 			);
 			fileSystemSynchronizedGroups = (
 				84BF1E9C2FD5B6FD0068015B /* MovieCatalog */,
+				84BF1EC42FD5C9F90068015B /* Models */,
 			);
 			name = MovieCatalog;
 			packageProductDependencies = (
