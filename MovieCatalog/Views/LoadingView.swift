@@ -7,6 +7,7 @@
 
 import SwiftUI
 
+/// A view that indicates an ongoing background process or network request
 struct LoadingView: View {
     var body: some View {
         VStack(spacing: 20) {

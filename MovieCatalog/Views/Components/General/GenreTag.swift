@@ -7,6 +7,7 @@
 
 import SwiftUI
 
+/// A visual capsule component used to display a single genre name.
 struct GenreTag: View {
     let name: String
     var color: Color = .indigo

@@ -7,6 +7,7 @@
 
 import SwiftUI
 
+/// A temporary loading view displayed while an image is being fetched
 struct PlaceholderImage: View {
     var body: some View {
         RoundedRectangle(cornerRadius: 12)

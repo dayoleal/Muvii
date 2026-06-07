@@ -7,11 +7,16 @@
 
 import SwiftUI
 
+/// An asynchronous image loader for TMDB endpoints
+///
+/// `TMDbImageView` handles its own loading state manually via `URLSession` to provide
+/// custom placeholder and error states (``PlaceholderImage`` and ``ImageError``).
 struct TMDbImageView: View {
     let url: URL?
     var contentMode: ContentMode = .fit
     @State private var phase: AsyncImagePhase = .empty
     
+    /// Initiates the network request to download and decode the image.
     private func load() {
         guard let url else {
             phase = .failure(URLError(.badURL))

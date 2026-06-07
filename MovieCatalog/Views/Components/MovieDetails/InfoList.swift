@@ -7,6 +7,10 @@
 
 import SwiftUI
 
+/// A view that displays detailed technical information about a movie
+///
+/// `InfoList` acts as a container for multiple ``InfoRow`` components, presenting
+/// details such as original title, director, runtime, and spoken languages
 struct InfoList: View {
     @State var viewModel: MovieDetailViewModel
     

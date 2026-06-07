@@ -7,6 +7,7 @@
 
 import SwiftUI
 
+/// A view displayed when a image fails to load
 struct ImageError: View {
     var body: some View {
         RoundedRectangle(cornerRadius: 12)

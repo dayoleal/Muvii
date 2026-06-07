@@ -7,6 +7,10 @@
 
 import SwiftUI
 
+/// A view that displays a grid of selectable genre tags for filtering purposes
+///
+/// `GenrePicker` iterates over an array of available genres and presents them as toggleable buttons.
+/// It directly updates the `selectedGenres` set within the provided `SearchFilters` binding.
 struct GenrePicker: View {
     @Binding var filters: SearchFilters
     let genres: [Genre]
