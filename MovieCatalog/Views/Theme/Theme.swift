@@ -49,10 +49,10 @@ enum Theme {
     /// Ticket stock of the "Em Cartaz" session.
     static let lavender = Color(.lavender)
 
-    /// Ticket stock of the "Mais Bem Avaliados" session.
+    /// Ticket stock of the "Clássicos" session.
     static let tealStock = Color(.stockTeal)
 
-    /// Ticket stock of the "Em Breve" session.
+    /// Ticket stock of the "Indie" session.
     static let pinkQuartz = Color(.pinkQuartz)
 
     /// Text printed on colored stocks. Stays dark in both appearances, like real ink on paper.
@@ -128,10 +128,10 @@ extension MovieCategory {
     /// The ticket stock of each session.
     var ticketStock: TicketStock {
         switch self {
-        case .popular: return .mustard
+        case .indie: return .pinkQuartz
+        case .classics: return .teal
         case .nowPlaying: return .lavender
-        case .topRated: return .teal
-        case .upcoming: return .pinkQuartz
+        case .popular: return .mustard
         }
     }
 }

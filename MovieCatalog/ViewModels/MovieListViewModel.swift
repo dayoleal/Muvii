@@ -15,7 +15,7 @@ import Foundation
 class MovieListViewModel {
     var movies: [Movie] = []
     var genres: [Genre] = []
-    var selectedCategory: MovieCategory = .popular
+    var selectedCategory: MovieCategory = .indie
     var isLoading = false
     var isLoadingMore = false
     var error: String?
@@ -124,10 +124,10 @@ class MovieListViewModel {
             return try await TMDbService.shared.fetchPopularMovies(page: page)
         case .nowPlaying:
             return try await TMDbService.shared.fetchNowPlayingMovies(page: page)
-        case .topRated:
-            return try await TMDbService.shared.fetchTopRatedMovies(page: page)
-        case .upcoming:
-            return try await TMDbService.shared.fetchUpcomingMovies(page: page)
+        case .indie:
+            return try await TMDbService.shared.fetchIndieMovies(page: page)
+        case .classics:
+            return try await TMDbService.shared.fetchClassicMovies(page: page)
         }
     }
 
@@ -150,21 +150,26 @@ class MovieListViewModel {
     }
 }
 
-/// An enumeration representing the available browsing categories for movies
+/// The browsing categories ("sessions") of the home screen.
+///
+/// The app opens on the independent and classic selections; the mainstream lists are kept as the last two.
+/// The order of the cases is the order of the pills on the home screen.
 enum MovieCategory: String, CaseIterable, Identifiable {
-    case popular = "popular"
+    /// Films from independent and arthouse studios and distributors (A24, NEON, MUBI, Criterion, Janus...).
+    case indie = "indie"
+    /// Acclaimed films released up to 1979.
+    case classics = "classics"
     case nowPlaying = "now_playing"
-    case topRated = "top_rated"
-    case upcoming = "upcoming"
+    case popular = "popular"
 
     var id: String { rawValue }
 
     var displayName: String {
         switch self {
-        case .popular: return "Populares"
+        case .indie: return "Indie"
+        case .classics: return "Clássicos"
         case .nowPlaying: return "Em Cartaz"
-        case .topRated: return "Mais Bem Avaliados"
-        case .upcoming: return "Em Breve"
+        case .popular: return "Populares"
         }
     }
 }

@@ -14,6 +14,20 @@ enum TMDbConfig {
     static let baseURL = "https://api.themoviedb.org/3"
     static let language = "en-US"
     static let region = "US"
+
+    /// Independent and arthouse studios and distributors that define the "Indie" session.
+    /// Their TMDb company ids are looked up by name at runtime, so no id is hard-coded.
+    static let indieStudios = [
+        "A24",
+        "NEON",
+        "MUBI",
+        "The Criterion Collection",
+        "Janus Films",
+        "Annapurna Pictures"
+    ]
+
+    /// Last release date of the "Clássicos" session.
+    static let classicsUntil = "1979-12-31"
 }
 
 /// Enum representing possible errors during TMDB API operations
@@ -92,6 +106,50 @@ final class TMDbService {
     ///   - page: The page number of the results
     /// - Returns: A decoded `MovieResponse` containing the search results
     /// - Throws: A `TMDbError` if the request or decoding fails
+    /// Films from the studios in ``TMDbConfig/indieStudios``, most popular first.
+    ///
+    /// When none of the studios can be found, falls back to the TMDb keyword "independent film".
+    func fetchIndieMovies(page: Int = 1) async throws -> MovieResponse {
+        var params: [String: String] = [
+            "page": String(page),
+            "sort_by": "popularity.desc",
+            "vote_count.gte": "50",
+            "include_adult": "false",
+            "include_video": "false"
+        ]
+
+        var studioIDs: [Int] = []
+        for studio in TMDbConfig.indieStudios {
+            if let id = await resolveID(named: studio, in: "/search/company") {
+                studioIDs.append(id)
+            }
+        }
+
+        if !studioIDs.isEmpty {
+            // A pipe means "any of": films from at least one of the studios.
+            params["with_companies"] = studioIDs.map(String.init).joined(separator: "|")
+        } else if let keywordID = await resolveID(named: "independent film", in: "/search/keyword") {
+            params["with_keywords"] = String(keywordID)
+        } else {
+            throw TMDbError.apiError(404, "Seleção indie indisponível no momento")
+        }
+
+        return try await fetch(MovieResponse.self, from: makeURL("/discover/movie", params: params))
+    }
+
+    /// Acclaimed films released until ``TMDbConfig/classicsUntil``, best rated first.
+    func fetchClassicMovies(page: Int = 1) async throws -> MovieResponse {
+        let params: [String: String] = [
+            "page": String(page),
+            "sort_by": "vote_average.desc",
+            "vote_count.gte": "1000",
+            "primary_release_date.lte": TMDbConfig.classicsUntil,
+            "include_adult": "false",
+            "include_video": "false"
+        ]
+        return try await fetch(MovieResponse.self, from: makeURL("/discover/movie", params: params))
+    }
+
     func searchMovies(query: String, page: Int = 1) async throws -> MovieResponse {
         return try await fetch(MovieResponse.self, from: makeURL("/search/movie", params: ["query": query, "page": String(page), "include_adult": "false"]))
     }
@@ -146,6 +204,41 @@ final class TMDbService {
     ///   - params: A dictionary of additional query parameters to include in the URL
     /// - Returns: A valid `URL`
     /// - Throws: `TMDbError/invalidURL` if the URL components fail
+    // MARK: - Name lookups
+
+    private struct NamedResult: Decodable {
+        let id: Int
+        let name: String
+    }
+
+    private struct NamedResponse: Decodable {
+        let results: [NamedResult]
+    }
+
+    /// TMDb ids already looked up, keyed by endpoint and name.
+    private var resolvedIDs: [String: Int] = [:]
+
+    /// Looks up the TMDb id of a company or keyword by its name, preferring an exact match.
+    ///
+    /// - Parameters:
+    ///   - name: The name to look for.
+    ///   - path: `/search/company` or `/search/keyword`.
+    /// - Returns: The id, or `nil` when nothing was found or the request failed.
+    private func resolveID(named name: String, in path: String) async -> Int? {
+        let key = "\(path)|\(name.lowercased())"
+        if let cached = resolvedIDs[key] { return cached }
+
+        guard let response = try? await fetch(NamedResponse.self, from: makeURL(path, params: ["query": name])) else {
+            return nil
+        }
+        let match = response.results.first { $0.name.caseInsensitiveCompare(name) == .orderedSame }
+            ?? response.results.first
+        if let id = match?.id {
+            resolvedIDs[key] = id
+        }
+        return match?.id
+    }
+
     private func makeURL(_ path: String, params: [String: String] = [:]) throws -> URL {
         guard var components = URLComponents(string: TMDbConfig.baseURL + path) else {
             throw TMDbError.invalidURL
