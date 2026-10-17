@@ -10,6 +10,7 @@ import SwiftUI
 /// The top of the home screen: today's date, the marquee title, the search field and the category pills.
 struct HomeHeader: View {
     @Bindable var viewModel: MovieListViewModel
+    @Environment(LibraryStore.self) private var library
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
@@ -24,6 +25,14 @@ struct HomeHeader: View {
                 .font(.subheadline)
 
                 Spacer()
+
+                NavigationLink {
+                    DiaryView(store: library)
+                } label: {
+                    CircleIcon(systemName: "book.closed")
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Meu diário")
 
                 Button {
                     viewModel.showFilters = true
@@ -182,8 +191,10 @@ struct CategoryPicker: View {
                 }
             }
             .padding(.horizontal, Theme.margin + 8)
-            .padding(.vertical, 6)
+            .padding(.vertical, 12)
         }
+        // The hand-drawn circle is drawn outside the label; without this the scroll view would cut it.
+        .scrollClipDisabled()
         .padding(.horizontal, -Theme.margin)
         .opacity(isDimmed ? 0.5 : 1)
         .animation(.easeOut(duration: 0.2), value: selection)
@@ -214,6 +225,9 @@ extension String {
 }
 
 #Preview {
-    HomeHeader(viewModel: MovieListViewModel())
-        .background(Theme.paper)
+    NavigationStack {
+        HomeHeader(viewModel: MovieListViewModel())
+            .background(Theme.paper)
+    }
+    .environment(LibraryStore.preview)
 }

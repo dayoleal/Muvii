@@ -13,6 +13,8 @@ import SwiftUI
 /// not present in the base list model, such as the full cast and precise runtime.
 struct MovieDetailsView: View {
     @State private var viewModel: MovieDetailViewModel
+    @State private var libraryViewModel: MovieLibraryViewModel?
+    @Environment(LibraryStore.self) private var library
 
     /// Initializes the details view by creating a view model with the selected base movie.
     ///
@@ -37,6 +39,10 @@ struct MovieDetailsView: View {
                 } else {
                     MovieDetailsHeader(viewModel: viewModel)
 
+                    if let libraryViewModel {
+                        LibraryActions(viewModel: libraryViewModel)
+                    }
+
                     VStack(alignment: .leading, spacing: 10) {
                         SectionTitle(text: "Sinopse")
 
@@ -58,6 +64,11 @@ struct MovieDetailsView: View {
         }
         .background(PaperBackground())
         .ignoresSafeArea(edges: .top)
+        .onAppear {
+            if libraryViewModel == nil {
+                libraryViewModel = MovieLibraryViewModel(movie: viewModel.movie, store: library)
+            }
+        }
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(.hidden, for: .navigationBar)
     }
@@ -84,4 +95,5 @@ struct MovieDetailsView: View {
     return NavigationStack {
         MovieDetailsView(movie: mockMovie)
     }
+    .environment(LibraryStore.preview)
 }

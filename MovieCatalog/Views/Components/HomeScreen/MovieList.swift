@@ -59,4 +59,5 @@ struct MovieList: View {
         MovieList(viewModel: MovieListViewModel())
     }
     .background(PaperBackground())
+    .environment(LibraryStore.preview)
 }

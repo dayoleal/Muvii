@@ -24,10 +24,10 @@ Código: `MovieCatalog/Views/Theme/`. Cores: `Assets.xcassets/Palette`.
 ### Cores de ingresso (uma por sessão)
 | Sessão | Token | Asset | Valor | Texto | Marcas |
 | --- | --- | --- | --- | --- | --- |
-| Populares | `mustard` | `mustard` | `#E3B731` | `stockInk` | `tealStock` |
+| Indie (sessão inicial) | `pinkQuartz` | `pinkQuartz` | `#E8B0CC` | `stockInk` | `tealStock` |
+| Clássicos | `tealStock` | `stockTeal` | `#245C53` | `seashell` | `mustard` |
 | Em Cartaz | `lavender` | `lavender` | `#8E95CD` | `stockInk` | `stockInk` |
-| Mais Bem Avaliados | `tealStock` | `stockTeal` | `#245C53` | `seashell` | `mustard` |
-| Em Breve | `pinkQuartz` | `pinkQuartz` | `#E8B0CC` | `stockInk` | `tealStock` |
+| Populares | `mustard` | `mustard` | `#E3B731` | `stockInk` | `tealStock` |
 | Busca e filtros | `card` | `card` | ver neutros | `ink` | `accent` |
 
 Os pares estão em `TicketStock` (`fill`, `text`, `mark`, `outline`). `stockInk` (`#1E1D1B`) e `seashell` (`#EFE9DF`)
@@ -94,9 +94,16 @@ Ficção científica `globe.americas`, Cinema TV `tv`, Thriller `exclamationmark
 - **Campos:** cápsula `card` com contorno `ink`.
 - **Estados:** loading com ✶ girando (para com *Reduzir Movimento*), vazio com carimbo "?", erro como ingresso "CANCELADA".
 
+### Diário (`Views/Components/Diary/`)
+- **`ToggleCapsule`**: Favoritar e Assisti no detalhe do filme. Contornada quando desligada, preenchida com `ink` quando ligada; o ícone troca com `symbolEffect(.replace)`.
+- **`MarkRating`** / **`MarkRatingLabel`**: nota de 1 a 5 desenhada com ✶ em `accent` (desligadas em `ink` a 18%). Ajustável pelo VoiceOver.
+- **`ReviewCard`**: a review impressa num ingresso de papel; nota e título acima do picote, texto e data (fonte de impressão) abaixo; carimbo "VISTO" quando o filme foi assistido.
+- **`DiaryRow`**: entrada do diário no ingresso de papel, com as marcas do usuário no canhoto.
+- **Meu diário** é a "sessão" do próprio usuário: usa o **ingresso neutro** (`card`), não uma cor de sessão, e o mesmo filtro com círculo à mão das categorias, com a contagem em fonte de impressão.
+
 ## 6. Movimento
 
-Só três movimentos: o ✶ do loading, o aperto do ingresso ao tocar (`TicketPressStyle`) e a troca suave do título da home. Todos respeitam *Reduzir Movimento* ou são curtos o suficiente para não incomodar.
+Poucos movimentos: o ✶ do loading, o aperto do ingresso ao tocar (`TicketPressStyle`), a troca suave do título da home e a ✶ da nota "crescendo" ao ser marcada, com feedback tátil. Todos respeitam *Reduzir Movimento* ou são curtos o suficiente para não incomodar.
 
 ## 7. Escrita
 
