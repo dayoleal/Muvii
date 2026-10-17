@@ -14,6 +14,9 @@ import SwiftUI
 struct TMDbImageView: View {
     let url: URL?
     var contentMode: ContentMode = .fit
+
+    /// Corner radius applied to the image and to its placeholder and error states.
+    var cornerRadius: CGFloat = 16
     @State private var phase: AsyncImagePhase = .empty
     
     /// Initiates the network request to download and decode the image.
@@ -41,16 +44,23 @@ struct TMDbImageView: View {
         Group {
             switch phase {
                 case .empty:
-                    PlaceholderImage()
+                    PlaceholderImage(cornerRadius: cornerRadius)
                         .onAppear { load() }
-                case .success(let image): image
-                        .resizable()
-                        .aspectRatio(contentMode: contentMode)
-                        .clipShape(RoundedRectangle(cornerRadius: 12))
+                case .success(let image):
+                    // The clear rectangle takes exactly the size the parent offers; the image is drawn as an
+                    // overlay so a `.fill` image can never grow the layout beyond its frame.
+                    Rectangle()
+                        .fill(.clear)
+                        .overlay {
+                            image
+                                .resizable()
+                                .aspectRatio(contentMode: contentMode)
+                        }
+                        .clipShape(RoundedRectangle(cornerRadius: cornerRadius))
                 case .failure:
-                    ImageError()
+                    ImageError(cornerRadius: cornerRadius)
                 @unknown default:
-                    ImageError()
+                    ImageError(cornerRadius: cornerRadius)
                 }
         }
     }

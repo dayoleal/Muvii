@@ -7,49 +7,56 @@
 
 import SwiftUI
 
-/// A view that displays a scrollable, paginated list of movies
+/// A stack of movie tickets with infinite scrolling.
 ///
-/// `MovieList` integrates with ``MovieListViewModel`` to display movie rows,
-/// handle pull-to-refresh gestures, and trigger infinite scrolling
-/// when the user reaches the bottom of the list
+/// `MovieList` has no scroll view of its own: it is placed inside the home screen's scroll view, under the
+/// header. Tickets are slightly tilted, alternating left and right, like stubs dropped on a table.
 struct MovieList: View {
     var viewModel: MovieListViewModel
-    
+
+    /// Colored stocks mark the four sessions. Search results and filtered lists cross sessions, so they are
+    /// printed on neutral paper.
+    private var stock: TicketStock {
+        let isSearching = !viewModel.searchQuery.trimmingCharacters(in: .whitespaces).isEmpty
+        if isSearching || viewModel.filters.hasActiveFilters { return .paper }
+        return viewModel.selectedCategory.ticketStock
+    }
+
     var body: some View {
-        List {
-            ForEach(viewModel.movies) { movie in
+        LazyVStack(spacing: 22) {
+            ForEach(Array(viewModel.movies.enumerated()), id: \.element.id) { index, movie in
                 NavigationLink {
                     MovieDetailsView(movie: movie)
                 } label: {
-                    let genreNames = movie.genreIds.prefix(3).compactMap {
-                        viewModel.genreName(for: $0)
+                    let genreNames = movie.genreIds.prefix(3).compactMap { id -> String? in
+                        let name = viewModel.genreName(for: id)
+                        return name.isEmpty ? nil : name
                     }
-                    MovieListRow(movie: movie, genreNames: Array(genreNames))
+                    MovieListRow(movie: movie, genreNames: Array(genreNames), position: index + 1, stock: stock)
                 }
+                .buttonStyle(TicketPressStyle())
+                .rotationEffect(.degrees(index.isMultiple(of: 2) ? -0.6 : 0.6))
                 .onAppear {
                     if movie == viewModel.movies.last {
                         viewModel.loadMore()
                     }
                 }
             }
-            
+
             if viewModel.isLoadingMore {
-                HStack {
-                    Spacer()
-                    ProgressView()
-                    Spacer()
-                }
-                .listRowSeparator(.hidden)
+                ProgressView()
+                    .tint(Theme.inkMuted)
+                    .padding(.vertical, 24)
             }
         }
-        .listStyle(.plain)
-        .refreshable {
-            viewModel.refresh()
-        }
+        .padding(.horizontal, Theme.margin)
+        .padding(.bottom, 32)
     }
 }
 
 #Preview {
-    var vm = MovieListViewModel()
-    MovieList(viewModel: vm)
+    ScrollView {
+        MovieList(viewModel: MovieListViewModel())
+    }
+    .background(PaperBackground())
 }

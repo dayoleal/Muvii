@@ -7,16 +7,15 @@
 
 import SwiftUI
 
-/// A view that displays a grid of selectable genre tags for filtering purposes
+/// Genre toggles shown as outlined pills with the genre's symbol. Selected genres are filled with ink.
 ///
-/// `GenrePicker` iterates over an array of available genres and presents them as toggleable buttons.
-/// It directly updates the `selectedGenres` set within the provided `SearchFilters` binding.
+/// `GenrePicker` updates the `selectedGenres` set of the provided `SearchFilters` binding.
 struct GenrePicker: View {
     @Binding var filters: SearchFilters
     let genres: [Genre]
-    
+
     var body: some View {
-        LazyVGrid(columns: [GridItem(.adaptive(minimum: 110))], spacing: 8) {
+        FlowLayout(spacing: 8) {
             ForEach(genres) { genre in
                 let isSelected = filters.selectedGenres.contains(genre.id)
                 Button {
@@ -26,47 +25,50 @@ struct GenrePicker: View {
                         filters.selectedGenres.insert(genre.id)
                     }
                 } label: {
-                    Text(genre.name)
-                        .font(.subheadline)
-                        .fontWeight(isSelected ? .semibold : .regular)
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 7)
-                        .frame(maxWidth: .infinity)
-                        .background(isSelected ? Color.accentColor : Color(.systemGray5))
-                        .foregroundColor(isSelected ? .white : .primary)
-                        .cornerRadius(20)
+                    HStack(spacing: 7) {
+                        Image(systemName: GenreSymbol.name(for: genre.id))
+                            .font(.system(size: 13, weight: .semibold))
+                            .accessibilityHidden(true)
+                        Text(genre.name)
+                            .font(.subheadline.weight(isSelected ? .semibold : .regular))
+                    }
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 9)
+                    .foregroundStyle(isSelected ? Theme.onInk : Theme.ink)
+                    .background {
+                        if isSelected {
+                            Capsule().fill(Theme.ink)
+                        } else {
+                            Capsule().fill(Theme.card).overlay(Capsule().strokeBorder(Theme.ink, lineWidth: Theme.stroke))
+                        }
+                    }
                 }
                 .buttonStyle(.plain)
+                .accessibilityAddTraits(isSelected ? .isSelected : [])
                 .animation(.easeInOut(duration: 0.15), value: isSelected)
             }
         }
-        .padding(.vertical, 6)
     }
 }
 
 #Preview {
-    struct FiltersPreviewWrapper: View {
+    struct GenrePreviewWrapper: View {
         @State private var mockFilters = SearchFilters()
-        
+
         let mockGenres = [
             Genre(id: 28, name: "Ação"),
-            Genre(id: 12, name: "Aventura"),
-            Genre(id: 16, name: "Animação"),
             Genre(id: 35, name: "Comédia"),
-            Genre(id: 80, name: "Crime"),
-            Genre(id: 99, name: "Documentário"),
             Genre(id: 18, name: "Drama"),
-            Genre(id: 10751, name: "Família"),
-            Genre(id: 14, name: "Fantasia"),
-            Genre(id: 36, name: "História"),
-            Genre(id: 27, name: "Terror")
+            Genre(id: 27, name: "Terror"),
+            Genre(id: 878, name: "Ficção científica")
         ]
-        
+
         var body: some View {
-            GenrePicker(filters: $mockFilters,
-                        genres: mockGenres)
+            GenrePicker(filters: $mockFilters, genres: mockGenres)
+                .padding()
+                .background(PaperBackground())
         }
     }
-    
-    return FiltersPreviewWrapper()
+
+    return GenrePreviewWrapper()
 }

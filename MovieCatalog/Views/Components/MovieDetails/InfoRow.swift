@@ -7,23 +7,26 @@
 
 import SwiftUI
 
-/// A reusable key-value component for displaying formatted information
+/// A label and its value, laid out like a line of a printed ticket.
 struct InfoRow: View {
     let label: String
     let value: String
 
     var body: some View {
-        HStack(alignment: .top) {
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
             Text(label)
-                .foregroundColor(.secondary)
-                .frame(width: 110, alignment: .leading)
+                .font(.subheadline)
+                .opacity(0.7)
+                .frame(width: 112, alignment: .leading)
             Text(value)
-                .foregroundColor(.primary)
+                .font(.subheadline.weight(.semibold))
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .accessibilityElement(children: .combine)
     }
 }
 
 #Preview {
-    InfoRow(label: "Diretor", value: "Wong Kar Wai")
+    InfoRow(label: "Direção", value: "Wong Kar-wai")
+        .padding()
 }

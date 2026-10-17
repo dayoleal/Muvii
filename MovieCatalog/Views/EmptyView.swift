@@ -7,27 +7,31 @@
 
 import SwiftUI
 
-/// A view displayed when a search or filter query returns no results.
+/// Shown when a search or filter returns no movies.
 struct EmptyView: View {
     var body: some View {
-        VStack (spacing: 30){
-            Image(systemName: "film.stack")
-                .font(.largeTitle)
-                .foregroundStyle(.gray)
-            
-            Text("Nenhum Filme Encontrado")
-                .font(.title2)
-                .fontWeight(.medium)
-                .foregroundStyle(.gray)
-            
-            Text("Tente ajustar seus filtros ou pesquisar por um título diferente")
-                .foregroundStyle(.gray)
-                .multilineTextAlignment(.center)
-                .padding(.horizontal, 55)
+        VStack(alignment: .leading, spacing: 14) {
+            Stamp(size: 84, angle: -8) {
+                Text("?")
+                    .font(Theme.marquee(40))
+            }
+            .accessibilityHidden(true)
+
+            Text("Nenhum filme nesta sessão")
+                .font(Theme.marquee(40))
+                .foregroundStyle(Theme.ink)
+
+            Text("Tente outro título ou afrouxe os filtros.")
+                .font(Theme.reading)
+                .foregroundStyle(Theme.inkMuted)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, Theme.margin)
+        .accessibilityElement(children: .combine)
     }
 }
 
 #Preview {
     EmptyView()
+        .background(PaperBackground())
 }

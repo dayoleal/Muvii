@@ -7,55 +7,30 @@
 
 import SwiftUI
 
-/// The entry point and main navigation view of the application
+/// The entry point and main navigation view of the application.
 ///
-/// `ContentView` manages the overall state of the movie list, including search,
-/// filter presentation, and the routing between the loading, error, empty, and populated list states
+/// `ContentView` hosts the home screen: a header with the marquee title, search and categories, followed by
+/// the stack of movie tickets or by the loading, error and empty states.
 struct ContentView: View {
     @State var viewModel = MovieListViewModel()
-    
+
     var body: some View {
         NavigationStack {
-            VStack {
-                if viewModel.isLoading && viewModel.movies.isEmpty {
-                    LoadingView()
-                    
-                } else if let error = viewModel.error, viewModel.movies.isEmpty {
-                    ErrorView(message: error) { viewModel.refresh() }
-                    
-                } else if viewModel.movies.isEmpty {
-                    EmptyView()
-                    
-                } else {
-                    MovieList(viewModel: viewModel)
+            ScrollView(.vertical) {
+                VStack(alignment: .leading, spacing: 24) {
+                    HomeHeader(viewModel: viewModel)
+
+                    content
                 }
             }
-            .navigationTitle("Filmes")
-            .searchable(
-                text: $viewModel.searchQuery,
-                prompt: "Buscar filmes..."
-            )
+            .scrollDismissesKeyboard(.interactively)
+            .refreshable {
+                viewModel.refresh()
+            }
+            .background(PaperBackground())
+            .toolbar(.hidden, for: .navigationBar)
             .onChange(of: viewModel.searchQuery) { _, _ in
                 viewModel.onSearchQueryChanged()
-            }
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        viewModel.showFilters = true
-                    } label: {
-                        ZStack(alignment: .topTrailing) {
-                            Image(systemName: "line.3.horizontal.decrease")
-                                .font(.system(size: 20))
-
-                            if viewModel.filters.hasActiveFilters {
-                                Circle()
-                                    .fill(Color.accentColor)
-                                    .frame(width: 8, height: 8)
-                                    .offset(x: 3, y: -3)
-                            }
-                        }
-                    }
-                }
             }
             .sheet(isPresented: $viewModel.showFilters) {
                 FiltersView(
@@ -65,6 +40,26 @@ struct ContentView: View {
                     viewModel.onFiltersChanged()
                 }
             }
+        }
+        .tint(Theme.ink)
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        if viewModel.isLoading && viewModel.movies.isEmpty {
+            LoadingView()
+                .frame(height: 420)
+
+        } else if let error = viewModel.error, viewModel.movies.isEmpty {
+            ErrorView(message: error) { viewModel.refresh() }
+                .frame(minHeight: 420)
+
+        } else if viewModel.movies.isEmpty {
+            EmptyView()
+                .frame(minHeight: 420)
+
+        } else {
+            MovieList(viewModel: viewModel)
         }
     }
 }

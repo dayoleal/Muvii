@@ -7,27 +7,40 @@
 
 import SwiftUI
 
-/// A view that displays detailed technical information about a movie
+/// The technical sheet of a movie, printed on a mustard ticket, the classic box-office stock.
 ///
-/// `InfoList` acts as a container for multiple ``InfoRow`` components, presenting
-/// details such as original title, director, runtime, and spoken languages
+/// The upper part of the ticket holds the title and the date; the stub, below the perforation, holds the
+/// remaining details.
 struct InfoList: View {
-    @State var viewModel: MovieDetailViewModel
-    
+    var viewModel: MovieDetailViewModel
+
     var body: some View {
-        VStack (alignment: .leading, spacing: 14) {
-            Text("Informações")
-                .font(.title3)
-                .bold()
-            
-            VStack(spacing: 12) {
+        VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text("Ficha técnica")
+                        .font(Theme.marquee(28))
+                        .accessibilityAddTraits(.isHeader)
+                    Spacer()
+                    Text("Nº \(String(viewModel.movie.id))")
+                        .font(Theme.printed(12, weight: .semibold))
+                        .opacity(0.7)
+                        .accessibilityHidden(true)
+                }
                 InfoRow(label: "Título original", value: viewModel.movie.originalTitle)
                 InfoRow(label: "Lançamento", value: viewModel.detail?.formattedReleaseDate ?? viewModel.movie.formattedReleaseDate)
-                InfoRow(label: "Diretor", value: viewModel.director)
-                
+            }
+            .padding(20)
+            .frame(height: Self.topHeight, alignment: .topLeading)
+
+            PerforationLine(color: Theme.stockInk)
+                .padding(.horizontal, 20)
+
+            VStack(alignment: .leading, spacing: 12) {
+                InfoRow(label: "Direção", value: viewModel.director)
                 if let detail = viewModel.detail {
                     InfoRow(label: "Duração", value: detail.formattedRuntime)
-                    InfoRow(label: "Status", value: detail.status)
+                    InfoRow(label: "Situação", value: detail.status)
                     if !detail.spokenLanguages.isEmpty {
                         InfoRow(
                             label: "Idiomas",
@@ -36,10 +49,21 @@ struct InfoList: View {
                     }
                 }
             }
+            .padding(20)
         }
-        .padding(.horizontal)
-        .padding(.top, 20)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .foregroundStyle(Theme.stockInk)
+        .background(GeometryReader { proxy in
+            TicketBackground(
+                notchPosition: min(1, Self.topHeight / max(proxy.size.height, 1)),
+                fill: TicketStock.mustard.fill,
+                outline: TicketStock.mustard.outline
+            )
+        })
+        .padding(.horizontal, Theme.margin)
     }
+
+    private static let topHeight: CGFloat = 140
 }
 
 #Preview {
@@ -47,20 +71,19 @@ struct InfoList: View {
         id: 693134,
         title: "Duna: Parte Dois",
         originalTitle: "Dune: Part Two",
-        overview: "Paul Atreides se une a Chani e aos Fremen em uma guerra de vingança...",
+        overview: "Paul Atreides se une a Chani e aos Fremen em uma guerra de vingança contra os conspiradores que destruíram sua família.",
         posterPath: "/1pdfLvkbY9ohJlCjQH2JGjjcNsV.jpg",
         backdropPath: "/8rpDcsfLJypbO6vtec0v4t5L3D.jpg",
         releaseDate: "2024-02-27",
         voteAverage: 8.3,
         voteCount: 2500,
         popularity: 150.0,
-        genreIds: [28, 878],
+        genreIds: [878, 12],
         adult: false,
         video: false,
         originalLanguage: "en"
     )
-    
-    let mockViewModel = MovieDetailViewModel(movie: mockMovie)
-    
-    InfoList(viewModel: mockViewModel)
+
+    InfoList(viewModel: MovieDetailViewModel(movie: mockMovie))
+        .background(PaperBackground())
 }

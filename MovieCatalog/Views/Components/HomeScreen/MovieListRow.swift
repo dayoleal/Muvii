@@ -7,79 +7,121 @@
 
 import SwiftUI
 
-/// A row component representing a single movie within a list.
+/// A movie presented as a printed ticket, on the stock of the session being browsed.
 ///
-/// Displays the movie's poster, title, release year, rating, a truncated overview,
-/// and a selection of its associated genres
+/// The upper part shows the taped poster, the title and the genre symbols; below the perforation, the stub
+/// carries the ticket number (the position in the list), the year and a rating stamp.
 struct MovieListRow: View {
     let movie: Movie
     var genreNames: [String] = []
-    
+
+    /// Position of the movie in the list, printed as the ticket number.
+    var position: Int = 1
+
+    /// The paper the ticket is printed on.
+    var stock: TicketStock = .paper
+
+    private static let topHeight: CGFloat = 160
+    private static let stubHeight: CGFloat = 58
+
     var body: some View {
-        HStack(alignment: .center, spacing: 16) {
-            TMDbImageView(url: movie.posterURL, contentMode: .fill)
-                .frame(width: 95, height: 145)
-            
-            VStack(alignment: .leading, spacing: 8) {
-                Text(movie.title)
-                    .font(.headline)
-                    .fontWeight(.heavy)
-                    .lineLimit(2)
-                    .foregroundColor(.primary)
-                
-                HStack(spacing: 8) {
-                    Text(movie.releaseYear)
-                        .font(.subheadline)
-                        .fontWeight(.regular)
-                        .foregroundColor(.secondary)
-                    
-                    Text("·")
-                        .foregroundColor(.secondary)
-                    
-                    HStack(spacing: 4) {
-                        Image(systemName: "star.fill")
-                            .font(.caption2)
-                        Text(String(format: "%.1f", movie.voteAverage))
-                            .font(.caption)
-                            .bold()
+        VStack(spacing: 0) {
+            HStack(alignment: .top, spacing: 16) {
+                TMDbImageView(url: movie.posterURL, contentMode: .fill, cornerRadius: 6)
+                    .frame(width: 84, height: 124)
+                    .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(stock.outline, lineWidth: 1))
+                    .overlay(alignment: .topLeading) {
+                        Tape(width: 46, color: stock == .paper ? Theme.accent : Theme.seashell)
+                            .offset(x: -14, y: -4)
                     }
-                    .foregroundColor(.yellow)
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 4)
-                    .background(Color.yellow.opacity(0.3))
-                    .clipShape(Capsule())
-                }
-                
-                Text(movie.overview)
-                    .font(.subheadline)
-                    .foregroundColor(.secondary)
-                    .lineLimit(3)
-                    .multilineTextAlignment(.leading)
-                
-                if !genreNames.isEmpty {
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: 6) {
-                            ForEach(genreNames.prefix(2), id: \.self) { genre in
-                                GenreTag(name: genre)
-                            }
+
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(movie.title)
+                        .font(Theme.marquee(28))
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.75)
+                        .multilineTextAlignment(.leading)
+                        .foregroundStyle(stock.text)
+
+                    if movie.originalTitle != movie.title {
+                        Text(movie.originalTitle)
+                            .font(.footnote)
+                            .lineLimit(1)
+                            .foregroundStyle(stock.text.opacity(0.7))
+                    }
+
+                    Spacer(minLength: 0)
+
+                    HStack(spacing: 6) {
+                        ForEach(movie.genreIds.prefix(3), id: \.self) { id in
+                            Image(systemName: GenreSymbol.name(for: id))
+                                .font(.system(size: 12, weight: .semibold))
+                                .frame(width: 28, height: 28)
+                                .overlay(Circle().strokeBorder(stock.text, lineWidth: 1))
                         }
                     }
+                    .foregroundStyle(stock.text)
+                    .accessibilityHidden(true)
                 }
+
+                Spacer(minLength: 0)
             }
-            
-            Spacer()
+            .padding(EdgeInsets(top: 18, leading: 18, bottom: 18, trailing: 16))
+            .frame(height: Self.topHeight)
+
+            PerforationLine(color: stock.text)
+                .padding(.horizontal, 18)
+
+            HStack(alignment: .firstTextBaseline, spacing: 14) {
+                Text("Nº \(String(format: "%02d", position))")
+                    .font(Theme.printed(13, weight: .semibold))
+                    .foregroundStyle(stock.text)
+
+                Text(genreNames.isEmpty ? (movie.releaseYear.isEmpty ? "" : movie.releaseYear) : genreLine)
+                    .font(.footnote)
+                    .foregroundStyle(stock.text.opacity(0.75))
+                    .lineLimit(1)
+
+                Spacer(minLength: 76)
+            }
+            .padding(.horizontal, 18)
+            .frame(height: Self.stubHeight)
         }
-        .padding(.vertical, 8)
+        .background(TicketBackground(
+            notchPosition: Self.topHeight / (Self.topHeight + Self.stubHeight),
+            fill: stock.fill,
+            outline: stock.outline
+        ))
+        .overlay(alignment: .bottomTrailing) {
+            RatingStamp(rating: movie.voteAverage, size: 70, angle: position.isMultiple(of: 2) ? 8 : -10, color: stock.mark)
+                .offset(x: -14, y: -12)
+        }
+        .contentShape(TicketShape(notchPosition: Self.topHeight / (Self.topHeight + Self.stubHeight)))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(accessibilityText)
+        .accessibilityAddTraits(.isButton)
+    }
+
+    private var genreLine: String {
+        let genres = genreNames.prefix(2).joined(separator: ", ")
+        return movie.releaseYear.isEmpty ? genres : "\(movie.releaseYear), \(genres)"
+    }
+
+    private var accessibilityText: String {
+        var parts = [movie.title]
+        if !movie.releaseYear.isEmpty { parts.append(movie.releaseYear) }
+        if !genreNames.isEmpty { parts.append(genreNames.prefix(2).joined(separator: ", ")) }
+        parts.append("nota \(movie.voteAverage.ratingText) de 10")
+        return parts.joined(separator: ", ")
     }
 }
 
-// MARK: - Preview
-#Preview("Movie List Row") {
+#Preview("Movie ticket") {
     let mockMovie = Movie(
         id: 693134,
         title: "Todo Mundo em Pânico",
         originalTitle: "Scary Movie",
-        overview: "Vinte e seis anos depois de escaparem de um assassino mascarado suspeitosamente familiar, o Quarteto F...",
+        overview: "Vinte e seis anos depois de escaparem de um assassino mascarado...",
         posterPath: "/1pdfLvkbY9ohJlCjQH2JGjjcNsV.jpg",
         backdropPath: nil,
         releaseDate: "2026-06-04",
@@ -91,10 +133,12 @@ struct MovieListRow: View {
         video: false,
         originalLanguage: "en"
     )
-    
-    return MovieListRow(
-        movie: mockMovie,
-        genreNames: ["Comédia", "Terror"]
-    )
-    .padding()
+
+    return VStack(spacing: 20) {
+        MovieListRow(movie: mockMovie, genreNames: ["Comédia", "Terror"], position: 7, stock: .mustard)
+        MovieListRow(movie: mockMovie, genreNames: ["Comédia", "Terror"], position: 8, stock: .teal)
+        MovieListRow(movie: mockMovie, genreNames: ["Comédia", "Terror"], position: 9, stock: .paper)
+    }
+        .padding()
+        .background(PaperBackground())
 }
