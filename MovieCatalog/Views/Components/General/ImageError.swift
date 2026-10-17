@@ -7,23 +7,25 @@
 
 import SwiftUI
 
-/// A view displayed when a image fails to load
+/// A view displayed when an image fails to load: a hatched card with a film frame.
 struct ImageError: View {
+    var cornerRadius: CGFloat = 14
+
     var body: some View {
-        RoundedRectangle(cornerRadius: 12)
-            .foregroundStyle(.quinary)
-            .overlay(
-                VStack(spacing: 8) {
-                    Image(systemName: "film")
-                        .foregroundColor(.secondary)
-                    Text("Sem imagem")
-                        .font(.caption2)
-                        .foregroundColor(.secondary)
-                }
-            )
+        RoundedRectangle(cornerRadius: cornerRadius)
+            .fill(Theme.card)
+            .overlay {
+                Image(systemName: "film")
+                    .font(.title2)
+                    .foregroundStyle(Theme.inkMuted)
+            }
+            .overlay(RoundedRectangle(cornerRadius: cornerRadius).strokeBorder(Theme.ink.opacity(0.4), style: StrokeStyle(lineWidth: 1, dash: [4, 4])))
+            .accessibilityLabel("Imagem indisponível")
     }
 }
 
 #Preview {
     ImageError()
+        .frame(width: 100, height: 150)
+        .padding()
 }

@@ -7,18 +7,22 @@
 
 import SwiftUI
 
-/// A temporary loading view displayed while an image is being fetched
+/// A temporary view displayed while an image is being fetched.
 struct PlaceholderImage: View {
+    var cornerRadius: CGFloat = 14
+
     var body: some View {
-        RoundedRectangle(cornerRadius: 12)
-            .foregroundStyle(.quaternary)
-            .overlay(
+        RoundedRectangle(cornerRadius: cornerRadius)
+            .fill(Theme.card)
+            .overlay {
                 ProgressView()
-                    .tint(.secondary)
-            )
+                    .tint(Theme.inkMuted)
+            }
     }
 }
 
 #Preview {
     PlaceholderImage()
+        .frame(width: 100, height: 150)
+        .padding()
 }

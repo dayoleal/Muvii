@@ -7,23 +7,33 @@
 
 import SwiftUI
 
-/// A visual capsule component used to display a single genre name.
+/// An outlined pill with a genre's symbol and name.
 struct GenreTag: View {
     let name: String
-    var color: Color = .indigo
+
+    /// TMDb identifier of the genre, used to pick its symbol.
+    var genreID: Int?
 
     var body: some View {
-        Text(name)
-            .font(.caption)
-            .fontWeight(.semibold)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 4)
-            .background(color.opacity(0.3))
-            .foregroundColor(color)
-            .clipShape(Capsule())
+        HStack(spacing: 6) {
+            Image(systemName: GenreSymbol.name(for: genreID))
+                .font(.system(size: 12, weight: .semibold))
+                .accessibilityHidden(true)
+            Text(name)
+                .font(.footnote.weight(.semibold))
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 6)
+        .foregroundStyle(Theme.ink)
+        .background(Capsule().strokeBorder(Theme.ink, lineWidth: Theme.stroke))
     }
 }
 
 #Preview {
-    GenreTag(name: "Romance")
+    HStack {
+        GenreTag(name: "Romance", genreID: 10749)
+        GenreTag(name: "Terror", genreID: 27)
+    }
+    .padding()
+    .background(PaperBackground())
 }
