@@ -1,3 +1,4 @@
+
 <div align="center">
 
 # 🎬 MovieCatalog
@@ -26,8 +27,7 @@ The project was built with no external dependencies, relying only on Swift Concu
 ## Screenshots
 
 <div align="center"> 
-<img width="800" height="530" alt="app" src="https://github.com/user-attachments/assets/51834822-0870-4108-8360-493130eee1da"/>
-</div>
+<img width="1417" height="874" alt="Frame 93" src="https://github.com/user-attachments/assets/6b75cf05-8178-4e17-9ae1-ab8ecf815988" /></div>
 
 ---
 
