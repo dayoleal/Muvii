@@ -1,7 +1,7 @@
 
 <div align="center">
 
-# 🎬 MovieCatalog
+# 🎬 Muvi
 
 ### A native iOS app for browsing, searching and discovering movies — powered by the TMDb API.
 
@@ -18,7 +18,7 @@
 
 ## About
 
-**MovieCatalog** is a native iOS app built in SwiftUI that consumes the [TMDb (The Movie Database)](https://www.themoviedb.org) public API. It lets users browse movies by category, search by title, apply filters, and dive into detailed information about any film (including cast and crew).
+**Muvi** is a native iOS app built in SwiftUI that consumes the [TMDb (The Movie Database)](https://www.themoviedb.org) public API. It lets users browse movies by category, search by title, apply filters, and dive into detailed information about any film (including cast and crew).
 
 The project was built with no external dependencies, relying only on Swift Concurrency (`async/await`), `URLSession`, and SwiftUI's native tools.
 
