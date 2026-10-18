@@ -7,8 +7,6 @@
 
 import SwiftUI
 
-// The hand-made marks of the design system. All of them are drawn in `Theme.accent` or `Theme.ink`.
-
 /// A wavy underline, as if drawn with a marker under a title.
 nonisolated struct Squiggle: Shape {
     var amplitude: CGFloat = 3
@@ -124,7 +122,6 @@ struct Tape: View {
             .accessibilityHidden(true)
     }
 
-    /// The torn end of the tape.
     private struct TapeEdge: View {
         var body: some View {
             VStack(spacing: 0) {

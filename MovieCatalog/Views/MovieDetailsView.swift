@@ -8,9 +8,6 @@
 import SwiftUI
 
 /// A view displaying all detailed information regarding a specific movie.
-///
-/// `MovieDetailsView` instantiates its own view model to fetch additional data
-/// not present in the base list model, such as the full cast and precise runtime.
 struct MovieDetailsView: View {
     @State private var viewModel: MovieDetailViewModel
     @State private var libraryViewModel: MovieLibraryViewModel?

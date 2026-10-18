@@ -60,3 +60,9 @@ fastlane/report.xml
 fastlane/Preview.html
 fastlane/screenshots/**/*.png
 fastlane/test_output
+
+# Secrets (never commit these; copy Secrets.example.plist to Secrets.plist)
+MovieCatalog/MovieCatalog/Config/Secrets.plist
+
+# macOS
+.DS_Store

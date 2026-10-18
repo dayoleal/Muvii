@@ -8,8 +8,6 @@
 import SwiftUI
 
 /// A fine, static speckle that makes flat backgrounds read as printed paper.
-///
-/// The pattern is generated from a fixed seed, so it never flickers between renders.
 struct PaperGrain: View {
 
     /// Strength of the grain.
