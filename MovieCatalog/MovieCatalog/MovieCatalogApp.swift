@@ -16,7 +16,12 @@ struct MovieCatalogApp: App {
     init() {
         let container: ModelContainer
         do {
-            container = try ModelContainer(for: SavedMovie.self)
+            if LaunchArguments.isUITesting {
+                let configuration = ModelConfiguration(isStoredInMemoryOnly: true)
+                container = try ModelContainer(for: SavedMovie.self, configurations: configuration)
+            } else {
+                container = try ModelContainer(for: SavedMovie.self)
+            }
         } catch {
             fatalError("Could not open the diary database: \(error)")
         }

@@ -8,9 +8,6 @@
 import SwiftUI
 
 /// A 1-to-5 rating drawn with the ✶ mark of the design system.
-///
-/// When `rating` is a binding the marks are tappable and the control is adjustable with VoiceOver;
-/// use ``MarkRatingLabel`` to only display a rating.
 struct MarkRating: View {
     @Binding var rating: Int
     var size: CGFloat = 38

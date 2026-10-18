@@ -23,13 +23,21 @@ class MovieListViewModel {
     var filters = SearchFilters()
     var showFilters = false
 
+    private let service: TMDbService
     private var currentPage = 1
     private var totalPages = 1
     private var searchTask: Task<Void, Never>?
     
     var canLoadMore: Bool { currentPage < totalPages }
 
-    init() {
+    /// Creates the view model.
+    ///
+    /// - Parameters:
+    ///   - service: Where movies come from. Tests pass a service backed by a stubbed session.
+    ///   - loadsOnInit: When `true` the genres and the first page are fetched right away.
+    init(service: TMDbService = .shared, loadsOnInit: Bool = true) {
+        self.service = service
+        guard loadsOnInit else { return }
         Task {
             await fetchGenres()
             await fetchMovies(reset: true)
@@ -86,9 +94,9 @@ class MovieListViewModel {
             let response: MovieResponse
 
             if !searchQuery.trimmingCharacters(in: .whitespaces).isEmpty {
-                response = try await TMDbService.shared.searchMovies(query: searchQuery, page: currentPage)
+                response = try await service.searchMovies(query: searchQuery, page: currentPage)
             } else if filters.hasActiveFilters {
-                response = try await TMDbService.shared.discoverMovies(filters: filters, page: currentPage)
+                response = try await service.discoverMovies(filters: filters, page: currentPage)
             } else {
                 response = try await fetchByCategory(page: currentPage)
             }
@@ -121,13 +129,13 @@ class MovieListViewModel {
     private func fetchByCategory(page: Int) async throws -> MovieResponse {
         switch selectedCategory {
         case .popular:
-            return try await TMDbService.shared.fetchPopularMovies(page: page)
+            return try await service.fetchPopularMovies(page: page)
         case .nowPlaying:
-            return try await TMDbService.shared.fetchNowPlayingMovies(page: page)
+            return try await service.fetchNowPlayingMovies(page: page)
         case .indie:
-            return try await TMDbService.shared.fetchIndieMovies(page: page)
+            return try await service.fetchIndieMovies(page: page)
         case .classics:
-            return try await TMDbService.shared.fetchClassicMovies(page: page)
+            return try await service.fetchClassicMovies(page: page)
         }
     }
 
@@ -136,7 +144,7 @@ class MovieListViewModel {
     /// The retrieved genres are stored locally to resolve genre IDs into readable names
     func fetchGenres() async {
         do {
-            genres = try await TMDbService.shared.fetchGenres()
+            genres = try await service.fetchGenres()
         } catch {
         }
     }

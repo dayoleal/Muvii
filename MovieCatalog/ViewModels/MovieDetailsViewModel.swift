@@ -15,10 +15,19 @@ class MovieDetailViewModel {
     var error: String?
 
     let movie: Movie
+    private let service: TMDbService
 
-    init(movie: Movie) {
+    /// Creates the view model.
+    ///
+    /// - Parameters:
+    ///   - movie: The base movie taken from the list.
+    ///   - service: Where the details come from. Tests pass a service backed by a stubbed session.
+    ///   - loadsOnInit: When `true` the details are fetched right away.
+    init(movie: Movie, service: TMDbService = .shared, loadsOnInit: Bool = true) {
         self.movie = movie
-        
+        self.service = service
+
+        guard loadsOnInit else { return }
         Task {
             await load()
         }
@@ -33,7 +42,7 @@ class MovieDetailViewModel {
         error = nil
         
         do {
-            async let detailTask = TMDbService.shared.fetchMovieDetail(id: movie.id)
+            async let detailTask = service.fetchMovieDetail(id: movie.id)
             let d = try await detailTask
             detail = d
         } catch {

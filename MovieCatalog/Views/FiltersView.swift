@@ -8,8 +8,6 @@
 import SwiftUI
 
 /// A sheet that lets the user narrow the catalog by order, release period, genres and original language.
-///
-/// Changes are kept in a local draft and only reach the list when the user taps "Aplicar filtros".
 struct FiltersView: View {
     @Binding var filters: SearchFilters
     let genres: [Genre]

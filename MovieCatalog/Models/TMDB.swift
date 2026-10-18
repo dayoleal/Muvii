@@ -9,8 +9,8 @@ import Foundation
 
 /// Enum that stores the configuration values required to authenticate
 enum TMDbConfig {
-    static let apiKey = "eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiJhNmUxZGRhZTgzMTIzYTU2Mzk1NDhiNzY3MzNjZDhjNyIsIm5iZiI6MTc4MDg0NDM1MC42NDksInN1YiI6IjZhMjU4NzNlNmE3NGY4YWNlNmE1NzE5NyIsInNjb3BlcyI6WyJhcGlfcmVhZCJdLCJ2ZXJzaW9uIjoxfQ.I8tf_BHtN4yW_0CmEIzV7hN_Kd8hVnNs3nasb5klxLw"
-    
+    static var accessToken: String { Secrets.main["TMDB_ACCESS_TOKEN"] ?? "" }
+
     static let baseURL = "https://api.themoviedb.org/3"
     static let language = "en-US"
     static let region = "US"
@@ -35,6 +35,9 @@ enum TMDbError: LocalizedError {
     case invalidURL
     case networkError(Error)
     case decodingError(Error)
+
+    /// There is no access token in `Secrets.plist`
+    case missingCredentials
     
     /// Contains the HTTP status code and the error message provided by the API
     case apiError(Int, String)
@@ -45,6 +48,7 @@ enum TMDbError: LocalizedError {
         case .invalidURL: return "URL inválida"
         case .networkError(let e): return "Erro de rede: \(e.localizedDescription)"
         case .decodingError(let e): return "Erro ao processar dados: \(e.localizedDescription)"
+        case .missingCredentials: return "Chave da API do TMDb não configurada. Veja o README."
         case .apiError(let code, let msg): return "Erro API (\(code)): \(msg)"
         }
     }
@@ -53,14 +57,34 @@ enum TMDbError: LocalizedError {
 /// A singleton responsible for managing requests to the TMDB API
 final class TMDbService {
     
-    /// Shared singleton instance and URLSession
-    static let shared = TMDbService()
-    private let session: URLSession
+    /// The instance used by the app.
+    static let shared: TMDbService = {
+        #if DEBUG
+        if LaunchArguments.isUITesting {
+            return TMDbService(session: UITestingSupport.makeSession(), accessToken: "ui-testing")
+        }
+        #endif
+        return TMDbService()
+    }()
 
-    private init() {
+    private let session: URLSession
+    private let accessToken: String
+
+    /// Creates a service.
+    ///
+    /// - Parameters:
+    ///   - session: The session used for every request. Tests pass one backed by a `URLProtocol` stub.
+    ///   - accessToken: The v4 read access token sent as a Bearer token. Defaults to the one in `Secrets.plist`.
+    init(session: URLSession = TMDbService.makeSession(), accessToken: String = TMDbConfig.accessToken) {
+        self.session = session
+        self.accessToken = accessToken
+    }
+
+    /// A default session with a 30-second request timeout.
+    static func makeSession() -> URLSession {
         let config = URLSessionConfiguration.default
         config.timeoutIntervalForRequest = 30
-        self.session = URLSession(configuration: config)
+        return URLSession(configuration: config)
     }
 
     /// Fetches a list of the current popular movies
@@ -99,13 +123,6 @@ final class TMDbService {
         return try await fetch(MovieResponse.self, from: makeURL("/movie/upcoming", params: ["page": String(page), "region": TMDbConfig.region]))
     }
 
-    /// Searches for movies based on a text query.
-    ///
-    /// - Parameters:
-    ///   - query: The text to search for
-    ///   - page: The page number of the results
-    /// - Returns: A decoded `MovieResponse` containing the search results
-    /// - Throws: A `TMDbError` if the request or decoding fails
     /// Films from the studios in ``TMDbConfig/indieStudios``, most popular first.
     ///
     /// When none of the studios can be found, falls back to the TMDb keyword "independent film".
@@ -150,6 +167,13 @@ final class TMDbService {
         return try await fetch(MovieResponse.self, from: makeURL("/discover/movie", params: params))
     }
 
+    /// Searches for movies based on a text query.
+    ///
+    /// - Parameters:
+    ///   - query: The text to search for
+    ///   - page: The page number of the results
+    /// - Returns: A decoded `MovieResponse` containing the search results
+    /// - Throws: A `TMDbError` if the request or decoding fails
     func searchMovies(query: String, page: Int = 1) async throws -> MovieResponse {
         return try await fetch(MovieResponse.self, from: makeURL("/search/movie", params: ["query": query, "page": String(page), "include_adult": "false"]))
     }
@@ -197,13 +221,6 @@ final class TMDbService {
         return try await fetch(MovieResponse.self, from: makeURL("/discover/movie", params: params))
     }
     
-    /// Constructs a API URL combining the base URL, endpoint path, and query parameters
-    ///
-    /// - Parameters:
-    ///   - path: The specific API endpoint path
-    ///   - params: A dictionary of additional query parameters to include in the URL
-    /// - Returns: A valid `URL`
-    /// - Throws: `TMDbError/invalidURL` if the URL components fail
     // MARK: - Name lookups
 
     private struct NamedResult: Decodable {
@@ -239,6 +256,13 @@ final class TMDbService {
         return match?.id
     }
 
+    /// Constructs a API URL combining the base URL, endpoint path, and query parameters
+    ///
+    /// - Parameters:
+    ///   - path: The specific API endpoint path
+    ///   - params: A dictionary of additional query parameters to include in the URL
+    /// - Returns: A valid `URL`
+    /// - Throws: `TMDbError/invalidURL` if the URL components fail
     private func makeURL(_ path: String, params: [String: String] = [:]) throws -> URL {
         guard var components = URLComponents(string: TMDbConfig.baseURL + path) else {
             throw TMDbError.invalidURL
@@ -262,16 +286,27 @@ final class TMDbService {
     ///   - url: The target `URL` for the request
     /// - Returns: An instance of the decoded generic type `T`
     /// - Throws:
+    ///   - `TMDbError/missingCredentials` if there is no access token
     ///   - `TMDbError/apiError(_:_:)` if the HTTP status code is outside the `200..<300` range
     ///   - `TMDbError/decodingError(_:)` if the JSON doesn't match the struct
+    private struct ErrorBody: Decodable {
+        let statusMessage: String
+
+        enum CodingKeys: String, CodingKey {
+            case statusMessage = "status_message"
+        }
+    }
+
     private func fetch<T: Decodable>(_ type: T.Type, from url: URL) async throws -> T {
+        guard !accessToken.isEmpty else { throw TMDbError.missingCredentials }
+
         var request = URLRequest(url: url)
-        request.setValue("Bearer \(TMDbConfig.apiKey)", forHTTPHeaderField: "Authorization")
+        request.setValue("Bearer \(accessToken)", forHTTPHeaderField: "Authorization")
         
         let (data, response) = try await session.data(for: request)
         
         if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {
-            let msg = (try? JSONDecoder().decode([String: String].self, from: data))?["status_message"] ?? "Erro desconhecido"
+            let msg = (try? JSONDecoder().decode(ErrorBody.self, from: data))?.statusMessage ?? "Erro desconhecido"
             throw TMDbError.apiError(http.statusCode, msg)
         }
         

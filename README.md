@@ -59,7 +59,7 @@ MVVM with Swift Concurrency
 ```
 ContentView
     └── MovieListViewModel (@Observable)
-            ├── TMDbService (singleton)
+            ├── TMDbService (injectable URLSession + token)
             │       └── URLSession + Bearer token auth
             └── SearchFilters (value type)
 
@@ -75,10 +75,10 @@ NavigationLink → MovieDetailsView
 | UI | SwiftUI |
 | State management | `@Observable` macro (Swift 5.9) |
 | Concurrency | Swift Concurrency — `async/await`, `Task`, `@MainActor` |
-| Networking | `URLSession` — Bearer token (TMDb v4) |
+| Networking | `URLSession` — Bearer token (TMDb v4), kept out of git in `Secrets.plist` |
 | Image loading | Custom `AsyncImage`-style component |
 | Data | TMDb REST API v3/v4 |
-| Minimum target | iOS 17.0 |
+| Minimum target | iOS 26.2 |
 
 ---
 
@@ -92,22 +92,43 @@ NavigationLink → MovieDetailsView
 
 ### 2. Add the token to the project
 
-Open `MovieCatalog/TMDB.swift` and paste your token:
+The token is **never** stored in the source code. The app reads it from `Secrets.plist`, a file that is listed in
+`.gitignore`, so it stays on your machine.
 
-```swift
-enum TMDbConfig {
-    static let apiKey = "your_token_here"
-    // ...
-}
+```bash
+cd MovieCatalog/MovieCatalog/Config
+cp Secrets.example.plist Secrets.plist
 ```
+
+Then open `Secrets.plist` in Xcode and paste your token as the value of `TMDB_ACCESS_TOKEN`.
+(For CI you can set a `TMDB_ACCESS_TOKEN` environment variable instead.)
+
+If the file is missing the app still launches and shows a "Chave da API do TMDb não configurada" error.
+
+> A token that ships inside an app can be extracted by anyone who downloads it. Use a read-only token (as above) and,
+> for a published app, put your own server between the app and TMDb.
 
 ### 3. Run
 
 ```bash
-open MovieCatalog.xcodeproj
+open MovieCatalog/MovieCatalog.xcodeproj
 ```
 
-Hit **⌘R** in Xcode. Requires **Xcode 15.4+** and **iOS 17.0+**.
+Hit **⌘R** in Xcode. Requires **Xcode 26** and **iOS 26.2**.
+
+---
+
+## Tests
+
+Hit **⌘U** in Xcode to run everything. No token and no network are needed.
+
+| Target | Framework | What it covers |
+|---|---|---|
+| `MovieCatalogTests` | Swift Testing | `TMDbService` requests and errors (with a stubbed `URLProtocol`), JSON decoding, `Secrets`, list/detail view models, filters, the diary (`LibraryStore`) and review editor |
+| `MovieCatalogUITests` | XCTest / XCUITest | Browsing categories, searching, opening a movie, favoriting, watching, writing/editing/deleting a review and the diary screen |
+
+UI tests launch the app with the `UI_TESTING` argument: the diary is kept in memory and, in debug builds, the network
+is answered by fixtures in `MovieCatalog/Support/UITestingSupport.swift`.
 
 ---
 

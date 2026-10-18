@@ -7,8 +7,6 @@
 
 import SwiftUI
 
-/// The design system of the app: the printed program of an independent cinema club.
-///
 /// - **Color:** seashell paper and muted-black ink, plus four *ticket stocks* (mustard, lavender, teal and pink
 ///   quartz). Each stock has one job: it tells which session the user is browsing, like color-coded tickets at a
 ///   box office. Teal doubles as the accent for small marks. Values live in `Assets.xcassets/Palette`.
@@ -16,8 +14,6 @@ import SwiftUI
 ///   what a ticket printer would print (serial numbers and stamps), and the system face for reading.
 /// - **Graphics:** tickets, perforations, rubber stamps, tape, hand-drawn circles and underlines, a ✶ mark and
 ///   paper grain. Genres are told apart by symbols, not by color.
-///
-/// See `DESIGN_SYSTEM.md` at the root of the repository for the full guide.
 enum Theme {
 
     // MARK: Neutrals (Assets.xcassets/Palette)
