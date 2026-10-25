@@ -10,6 +10,7 @@ import SwiftUI
 /// "Meu diário": every movie the user favorited, watched or reviewed, filterable by each of those marks.
 struct DiaryView: View {
     @State private var viewModel: DiaryViewModel
+    @State private var showAbout = false
 
     /// Creates the screen.
     ///
@@ -58,6 +59,20 @@ struct DiaryView: View {
         .background(PaperBackground())
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(.hidden, for: .navigationBar)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button {
+                    showAbout = true
+                } label: {
+                    Image(systemName: "info.circle")
+                        .foregroundStyle(Theme.ink)
+                }
+                .accessibilityLabel("Sobre e créditos")
+            }
+        }
+        .sheet(isPresented: $showAbout) {
+            AboutView()
+        }
         .alert("Ops!", isPresented: Binding(
             get: { viewModel.errorMessage != nil },
             set: { if !$0 { viewModel.errorMessage = nil } }

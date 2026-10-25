@@ -106,4 +106,16 @@ final class DiaryUITests: UITestCase {
         assertExists(app.text("Nada por aqui ainda"))
         assertExists(app.button("Tudo, 0"))
     }
+
+    @MainActor
+    func testAboutShowsTheRequiredTMDBCredit() throws {
+        let app = launchApp()
+        assertExists(app.movie("Aftersun"))
+        app.button("Meu diário").tap()
+
+        app.button("Sobre e créditos").tap()
+
+        assertExists(app.text("Sobre"))
+        assertExists(app.element(containing: "This product uses the TMDB API but is not endorsed or certified by TMDB."))
+    }
 }
