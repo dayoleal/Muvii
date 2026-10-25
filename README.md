@@ -2,7 +2,7 @@
 
 <img src="https://github.com/user-attachments/assets/4f2557aa-6bf7-4d66-a54f-8888e26a90af" width="130" alt="Muvi app icon" style="border-radius: 28px;"/>
 
-# 🎬 Muvi
+# 🎬 Muvii
 
 
 ### A native iOS app for browsing, searching and discovering movies — powered by the TMDb API.
@@ -20,7 +20,7 @@
 
 ## About
 
-**Muvi** is a native iOS app built in SwiftUI that consumes the [TMDb (The Movie Database)](https://www.themoviedb.org) public API. It lets users browse movies by category, search by title, apply filters, and dive into detailed information about any film (including cast and crew).
+**Muvii** is a native iOS app built in SwiftUI that consumes the [TMDb (The Movie Database)](https://www.themoviedb.org) public API. It lets users browse movies by category, search by title, apply filters, and dive into detailed information about any film (including cast and crew).
 
 The project was built with no external dependencies, relying only on Swift Concurrency (`async/await`), `URLSession`, and SwiftUI's native tools.
 
