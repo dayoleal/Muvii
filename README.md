@@ -1,7 +1,9 @@
-
 <div align="center">
 
+<img src="https://github.com/user-attachments/assets/4f2557aa-6bf7-4d66-a54f-8888e26a90af" width="130" alt="Muvi app icon" style="border-radius: 28px;"/>
+
 # 🎬 Muvi
+
 
 ### A native iOS app for browsing, searching and discovering movies — powered by the TMDb API.
 
